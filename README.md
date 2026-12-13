@@ -265,5 +265,17 @@ Weitere Befehle: `station ST-001`, `measurements ST-001 --from ... --to ... --le
 
 REST ist einfacher zu testen und im Browser direkt nutzbar. gRPC ist für Live-Daten (Streaming), strenge Verträge und Programme in verschiedenen Sprachen (hier Java + Python) besser geeignet. Bei den wenigen Stationen in diesem Projekt ist kein Geschwindigkeitsunterschied spürbar.
 
+## KI-Prompts
+
+Verwendetes Tool: Claude (Claude Code)
+
+| Prompt | Ergebnis |
+|---|---|
+| „wir setzen diese Aufgabe step by step um wie das andere Projekt GK71 was wir zuvor gemacht hatten“ (mit der Aufgabenstellung) | Plan: zuerst das Projekt für gRPC einrichten, dann die einzelnen Schritte der Angabe |
+| „was macht diese Übung uberhaupt“ | Erklärung RPC und gRPC, Vergleich mit REST |
+| „gibt es für diese Aufgabe kein Web Client?“ | Browser-Client nicht verlangt; Browser kann natives gRPC nicht direkt nutzen (gRPC-Web + Proxy) |
+| „funktioniert jetzt die Aufgabe?“ (Screenshot Client) | Unary-Aufrufe und Live-Stream bestätigt |
+| „oke schau mal mein Repo an für 7.2 und überprüfe ob ich diese Aufgabe korrekt durchgeführt und umgesetzt habe“ | Repo frisch geklont und gebaut (35/35 Tests grün), Anforderungen der Angabe abgeglichen |
+
 ## DOKU
 [Fragestellungen und Reflexion](docs/Fragestellungen-Reflexion.pdf)
