@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Flood Monitor</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="app.js"></script>
+</head>
+<body>
+<h1>Flood Monitor</h1>
+
+<div class="box">
+    <label>Station:
+        <select id="station"></select>
+    </label>
+    <label>Format:
+        <input type="radio" name="format" value="json" checked> JSON
+        <input type="radio" name="format" value="xml"> XML
+    </label>
+    <label><input type="checkbox" id="autoRefresh" checked> alle 10 s aktualisieren</label>
+    <span id="loading">Lade ...</span>
+</div>
+
+<div id="error"></div>
+
+<h2>Aktueller Messwert</h2>
+<div class="box" id="latest">-</div>
+
+<h2>Historische Messwerte</h2>
+<div class="box">
+    <label>Von: <input type="datetime-local" id="from"></label>
+    <label>Bis: <input type="datetime-local" id="to"></label>
+    <label>Warnstufe:
+        <select id="warningLevel">
+            <option value="">alle</option>
+            <option>NORMAL</option>
+            <option>WARNING</option>
+            <option>CRITICAL</option>
+            <option>UNKNOWN</option>
+        </select>
+    </label>
+    <button id="filter">Filtern</button>
+</div>
+
+<table>
+    <thead>
+    <tr>
+        <th>Station</th>
+        <th>Zeitpunkt</th>
+        <th>Wasserstand (cm)</th>
+        <th>Durchfluss (m³/s)</th>
+        <th>Niederschlag (mm/h)</th>
+        <th>Akku (%)</th>
+        <th>Status</th>
+        <th>Warnstufe</th>
+    </tr>
+    </thead>
+    <tbody id="history"></tbody>
+</table>
+</body>
+</html>
