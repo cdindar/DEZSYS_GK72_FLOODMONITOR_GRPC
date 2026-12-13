@@ -1,0 +1,123 @@
+syntax = "proto3";
+
+package floodmonitor.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option java_package = "com.example.floodmonitor.grpc.v1";
+option java_multiple_files = true;
+
+service FloodMonitorService {
+  rpc ListStations(ListStationsRequest)
+      returns (ListStationsResponse);
+
+  rpc GetStation(GetStationRequest)
+      returns (Station);
+
+  rpc GetLatestMeasurement(GetLatestMeasurementRequest)
+      returns (Measurement);
+
+  rpc ListMeasurements(ListMeasurementsRequest)
+      returns (ListMeasurementsResponse);
+
+  rpc ListAlerts(ListAlertsRequest)
+      returns (ListAlertsResponse);
+
+  rpc SubscribeMeasurements(SubscribeMeasurementsRequest)
+      returns (stream Measurement);
+}
+
+// UNSPECIFIED = kein Wert angegeben (bei Filtern: kein Filter)
+// UNKNOWN     = keine ausreichend aktuelle, gueltige Messung
+enum WarningLevel {
+  WARNING_LEVEL_UNSPECIFIED = 0;
+  WARNING_LEVEL_NORMAL = 1;
+  WARNING_LEVEL_WARNING = 2;
+  WARNING_LEVEL_CRITICAL = 3;
+  WARNING_LEVEL_UNKNOWN = 4;
+}
+
+enum StationStatus {
+  STATION_STATUS_UNSPECIFIED = 0;
+  STATION_STATUS_ONLINE = 1;
+  STATION_STATUS_MAINTENANCE = 2;
+  STATION_STATUS_OFFLINE = 3;
+}
+
+message Location {
+  double latitude = 1;
+  double longitude = 2;
+}
+
+message Station {
+  string id = 1;
+  string name = 2;
+  string river = 3;
+  Location location = 4;
+  double normal_water_level = 5;    // cm
+  double warning_water_level = 6;   // cm
+  double critical_water_level = 7;  // cm
+  bool is_active = 8;
+  StationStatus status = 9;
+  WarningLevel current_warning_level = 10;
+}
+
+message Measurement {
+  string station_id = 1;
+  google.protobuf.Timestamp timestamp = 2;
+  double water_level = 3;   // cm
+  double flow_rate = 4;     // m3/s
+  double rainfall = 5;      // mm/h
+  double temperature = 6;   // Grad Celsius
+  int32 battery_level = 7;  // %
+  StationStatus status = 8;
+  WarningLevel warning_level = 9;
+}
+
+message ListStationsRequest {
+  string river = 1;                // leer = kein Filter
+  optional bool is_active = 2;     // nicht gesetzt = kein Filter, false = nur inaktive
+  WarningLevel warning_level = 3;  // UNSPECIFIED = kein Filter
+}
+
+message ListStationsResponse {
+  repeated Station stations = 1;
+}
+
+message GetStationRequest {
+  string station_id = 1;
+}
+
+message GetLatestMeasurementRequest {
+  string station_id = 1;
+}
+
+// from_time/to_time statt from/to, weil "from" in Python ein Schluesselwort ist
+message ListMeasurementsRequest {
+  string station_id = 1;
+  google.protobuf.Timestamp from_time = 2;  // nicht gesetzt = keine Untergrenze
+  google.protobuf.Timestamp to_time = 3;    // nicht gesetzt = keine Obergrenze
+  int32 limit = 4;                          // 0 = Standard 100, erlaubt 1-1000
+  WarningLevel warning_level = 5;           // UNSPECIFIED = kein Filter
+}
+
+message ListMeasurementsResponse {
+  repeated Measurement measurements = 1;
+}
+
+message ListAlertsRequest {
+  string river = 1;                // leer = kein Filter
+  WarningLevel warning_level = 2;  // UNSPECIFIED = WARNING und CRITICAL
+}
+
+// Alert = neueste Messung einer Station mit WARNING oder CRITICAL, nicht veraltet
+message ListAlertsResponse {
+  repeated Measurement alerts = 1;
+  // abwaertskompatibel ergaenzt: neue Feldnummer, alte Clients ignorieren das Feld
+  int32 critical_count = 2;
+}
+
+message SubscribeMeasurementsRequest {
+  string station_id = 1;
+  WarningLevel warning_level = 2;  // UNSPECIFIED = alle
+}
